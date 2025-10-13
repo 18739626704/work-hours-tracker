@@ -53,7 +53,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useAppStore } from '../stores/index.js'
@@ -106,10 +106,14 @@ const handleLogin = async () => {
   }
 }
 
-// 检查是否已登录
-if (store.checkLoginStatus()) {
-  router.push('/dashboard')
-}
+// 检查是否已登录（不验证token，避免重复验证）
+onMounted(() => {
+  // 如果本地有token，直接跳转到Dashboard
+  // Dashboard会负责验证token有效性
+  if (store.checkLoginStatus()) {
+    router.push('/dashboard')
+  }
+})
 </script>
 
 <style scoped>

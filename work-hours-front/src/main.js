@@ -9,6 +9,7 @@ import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
 import App from './App.vue'
 import Login from './views/Login.vue'
 import Dashboard from './views/Dashboard.vue'
+import { setupInterceptors, useAppStore } from './stores/index.js'
 
 // 路由配置
 const routes = [
@@ -20,6 +21,20 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes
+})
+
+// 路由守卫：检查登录状态
+router.beforeEach((to, from, next) => {
+  const satoken = localStorage.getItem('satoken')
+  
+  // 访问Dashboard但未登录，跳转到登录页
+  if (to.path === '/dashboard' && !satoken) {
+    next('/login')
+  } 
+  // 其他情况正常放行
+  else {
+    next()
+  }
 })
 
 const app = createApp(App)
@@ -35,5 +50,9 @@ app.use(router)
 app.use(ElementPlus, {
   locale: zhCn,
 })
+
+// 初始化 store 并设置拦截器
+const store = useAppStore()
+setupInterceptors(store, router)
 
 app.mount('#app')

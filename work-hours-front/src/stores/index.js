@@ -1,8 +1,19 @@
 import { defineStore } from 'pinia'
 import axios from 'axios'
+import { ElMessage } from 'element-plus'
 
 // API配置
 const API_BASE_URL = 'http://localhost:8081/api'
+
+// 用于在拦截器中访问 store 和 router
+let appStore = null
+let appRouter = null
+
+// 设置拦截器依赖（在 main.js 中调用）
+export function setupInterceptors(store, router) {
+  appStore = store
+  appRouter = router
+}
 
 export const useAppStore = defineStore('app', {
   state: () => ({
@@ -121,6 +132,32 @@ export const useAppStore = defineStore('app', {
         return true
       }
       return false
+    },
+    
+    // 验证token有效性
+    async validateToken() {
+      if (!this.satoken) {
+        return false
+      }
+      
+      try {
+        const response = await axios.get(`${API_BASE_URL}/auth/status`, {
+          headers: {
+            'satoken': this.satoken
+          }
+        })
+        return response.data.code === 200 && response.data.data === true
+      } catch (error) {
+        // 区分401认证失败和其他错误
+        if (error.response?.status === 401) {
+          console.error('Token无效或已过期')
+          return false
+        }
+        // 网络错误或服务器错误，返回true避免误判
+        // 让后续的API请求来触发真正的错误处理
+        console.warn('Token验证请求失败（可能是网络问题），暂时允许访问：', error.message)
+        return true
+      }
     },
     
     // 获取用户状态
@@ -727,3 +764,36 @@ export const useAppStore = defineStore('app', {
     }
   }
 })
+
+// 防止重复处理401错误的标志
+let isHandling401 = false
+
+// Axios 响应拦截器：处理 401 未授权错误
+axios.interceptors.response.use(
+  response => response,
+  error => {
+    // 处理 401 未授权错误（添加防抖机制）
+    if (error.response?.status === 401 && !isHandling401) {
+      isHandling401 = true
+      
+      // 清除登录状态
+      if (appStore) {
+        appStore.logout()
+      }
+      
+      // 跳转到登录页
+      if (appRouter) {
+        appRouter.push('/login')
+      }
+      
+      // 显示错误提示
+      ElMessage.error('登录已过期，请重新登录')
+      
+      // 1秒后重置标志，防止短时间内重复触发
+      setTimeout(() => {
+        isHandling401 = false
+      }, 1000)
+    }
+    return Promise.reject(error)
+  }
+)

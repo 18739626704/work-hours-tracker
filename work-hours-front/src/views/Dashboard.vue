@@ -373,13 +373,24 @@ const lowPriorityOptions = computed(() => {
   return availableOptions.value.filter(option => option.priority === 'low')
 })
 
-// 检查登录状态
-if (!store.checkLoginStatus()) {
-  router.push('/login')
-}
-
 onMounted(async () => {
   try {
+    // 检查本地登录状态
+    if (!store.checkLoginStatus()) {
+      ElMessage.warning('请先登录')
+      router.push('/login')
+      return
+    }
+    
+    // 验证 token 有效性
+    const isValid = await store.validateToken()
+    if (!isValid) {
+      ElMessage.error('登录已过期，请重新登录')
+      await store.logout()
+      router.push('/login')
+      return
+    }
+    
     // 先加载用户状态和节假日数据
     await Promise.all([
       store.getUserStatus(),

@@ -186,8 +186,9 @@ export const useAppStore = defineStore('app', {
     
     // 获取节假日数据
     async getHolidayData(year) {
-      if (this.holidayData[year]) {
-        return { code: 200, data: this.holidayData[year] }
+      // 只有当缓存中有数据（非空对象）时才使用缓存
+      if (this.holidayData[year] && Object.keys(this.holidayData[year]).length > 0) {
+        return { code: 200, data: this.holidayData[year], hasData: true }
       }
       
       try {
@@ -212,8 +213,15 @@ export const useAppStore = defineStore('app', {
             }
           })
           
-          this.holidayData[year] = holidayMap
-          return response.data
+          // 只有当获取到数据时才缓存
+          if (Object.keys(holidayMap).length > 0) {
+            this.holidayData[year] = holidayMap
+            return { ...response.data, hasData: true }
+          } else {
+            // 返回空数据标记，提示用户暂无该年份数据
+            console.warn(`${year}年暂无节假日数据`)
+            return { ...response.data, hasData: false, emptyYear: year }
+          }
         }
         throw new Error(response.data.message || '获取节假日数据失败')
       } catch (error) {

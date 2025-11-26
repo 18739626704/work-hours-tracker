@@ -10,7 +10,7 @@ Thumbs.db
 *.swo
 *~
 
-# 前端相关
+# 前端相关 - PC端
 work-hours-front/node_modules/
 work-hours-front/dist/
 work-hours-front/.env.local
@@ -18,6 +18,15 @@ work-hours-front/.env.*.local
 work-hours-front/npm-debug.log*
 work-hours-front/yarn-debug.log*
 work-hours-front/yarn-error.log*
+
+# 前端相关 - 移动端
+work-hours-mobile/node_modules/
+work-hours-mobile/dist/
+work-hours-mobile/.env.local
+work-hours-mobile/.env.*.local
+work-hours-mobile/npm-debug.log*
+work-hours-mobile/yarn-debug.log*
+work-hours-mobile/yarn-error.log*
 
 # 后端相关
 work-hours-backend/target/

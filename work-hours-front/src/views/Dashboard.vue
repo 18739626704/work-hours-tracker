@@ -1208,7 +1208,11 @@ const prevMonth = async () => {
     currentMonth.value--
   }
   
-  await store.getHolidayData(currentYear.value)
+  const result = await store.getHolidayData(currentYear.value)
+  // 如果该年份暂无节假日数据，显示提示
+  if (result && result.hasData === false) {
+    ElMessage.info(`${result.emptyYear || currentYear.value}年暂无节假日数据`)
+  }
   generateCalendar()
 }
 
@@ -1220,7 +1224,11 @@ const nextMonth = async () => {
     currentMonth.value++
   }
   
-  await store.getHolidayData(currentYear.value)
+  const result = await store.getHolidayData(currentYear.value)
+  // 如果该年份暂无节假日数据，显示提示
+  if (result && result.hasData === false) {
+    ElMessage.info(`${result.emptyYear || currentYear.value}年暂无节假日数据`)
+  }
   generateCalendar()
 }
 
